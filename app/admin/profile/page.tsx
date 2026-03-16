@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { User, Mail, Phone, Shield } from 'lucide-react';
@@ -14,6 +14,8 @@ export default function AdminProfilePage() {
   const [displayUser, setDisplayUser] = useState<UserType | null>(user || null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const userIdRef = useRef<string | undefined>(undefined); // Stocke l'ID de l'utilisateur déjà récupéré
+
 
   useEffect(() => {
     let cancelled = false;
@@ -22,21 +24,30 @@ export default function AdminProfilePage() {
       setError(null);
       try {
         const me = await fetchMyProfile();
+        console.log("Profil récupéré :", me);
         if (!cancelled) {
           setDisplayUser(me);
           updateUser?.(me);
         }
       } catch (e: any) {
-        if (!cancelled) setError(e?.response?.data?.message || e?.message || 'Erreur lors du chargement du profil');
+        if (!cancelled) {
+          setError(e?.response?.data?.message || e?.message || 'Erreur lors du chargement du profil');
+        }
       } finally {
-        if (!cancelled) setIsLoading(false);
+        // Ne pas vérifier `cancelled` ici, car on veut toujours mettre à jour isLoading
+        setIsLoading(false);
       }
     }
-    if (user) load();
+    if (user && userIdRef.current !== user.id) {
+      userIdRef.current = user.id;
+      load();
+    }
     return () => {
       cancelled = true;
     };
-  }, [user, updateUser]);
+  }, [user?.id, updateUser]);
+  
+  console.log("Valeur de user dans AdminProfilePage :", user);
 
   if (!user) return null;
 
@@ -54,6 +65,9 @@ export default function AdminProfilePage() {
   };
 
   if (isLoading || !displayUser) {
+    console.log("isLoading après fetch :", isLoading);
+    console.log("displayUser après fetch :", displayUser);
+
     return (
       <div className="min-h-screen bg-background p-4 md:p-8">
         <div className="max-w-2xl mx-auto space-y-6">

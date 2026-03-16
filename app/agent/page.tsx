@@ -9,6 +9,7 @@ import type { Report } from '@/lib/types';
 import { fetchReports } from '@/lib/report-service';
 import { fetchActiveAlerts } from '@/lib/alert-service';
 import { fetchLowMedicationStocks } from '@/lib/medication-stock-service';
+import { fetchRegions } from '@/lib/region-service';
 
 export default function AgentDashboard() {
   const { user } = useAuth();
@@ -17,6 +18,7 @@ export default function AgentDashboard() {
   const [alertsCount, setAlertsCount] = useState(0);
   const [lowStocksCount, setLowStocksCount] = useState(0);
   const [statsError, setStatsError] = useState<string | null>(null);
+  const [regionName, setRegionName] = useState<string>('');
 
   useEffect(() => {
     let cancelled = false;
@@ -25,16 +27,23 @@ export default function AgentDashboard() {
       setStatsError(null);
       try {
         if (!user) return;
-        const [reportsData, activeAlerts, lowStocks] = await Promise.all([
+        const [reportsData, activeAlerts, lowStocks, allRegions] = await Promise.all([
           fetchReports(),
           fetchActiveAlerts(),
           fetchLowMedicationStocks(),
+          fetchRegions(),
         ]);
-
+  
         if (!cancelled) {
           setReports(reportsData);
           setAlertsCount(activeAlerts.length);
           setLowStocksCount(lowStocks.length);
+  
+          // Trouver le nom de la région à partir de user.regionId
+          if (user.regionId) {
+            const region = allRegions.find((r) => r.id === user.regionId);
+            if (region) setRegionName(region.name);
+          }
         }
       } catch (e: any) {
         if (!cancelled) {
@@ -65,13 +74,13 @@ export default function AgentDashboard() {
             Bienvenue, {user.firstName}
           </h1>
           <p className="text-muted-foreground mt-1">
-            Région: {user.region}
+            Région: {user.regionId}
           </p>
         </div>
 
         {/* Stats */}
         <AgentStats
-          regionName={user.region || 'N/A'}
+          regionName={user.regionId || 'N/A'}
           reportsCount={reports.length}
           alertsCount={alertsCount}
           lowStocksCount={lowStocksCount}
@@ -80,7 +89,7 @@ export default function AgentDashboard() {
         {/* Alerts and Recent Reports */}
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <AgentAlertsWidget region={user.region || ''} />
+            <AgentAlertsWidget region={user.regionId || ''} />
           </div>
 
           <Card>

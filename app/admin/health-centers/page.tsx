@@ -105,9 +105,6 @@ export default function HealthCentersPage() {
       <div className="max-w-6xl mx-auto space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Gestion des Centres de Santé</h1>
-          <p className="text-muted-foreground mt-1">
-            Centres chargés et gérés via l'API PANDEMIA
-          </p>
         </div>
 
         <HealthCentersTable

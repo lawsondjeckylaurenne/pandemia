@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { User, Mail, MapPin, Phone, Shield } from 'lucide-react';
@@ -14,6 +14,7 @@ export default function AgentProfilePage() {
   const [displayUser, setDisplayUser] = useState<UserType | null>(user || null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const userIdRef = useRef<string | undefined>(undefined); // Stocke l'ID de l'utilisateur déjà récupéré
 
   useEffect(() => {
     let cancelled = false;
@@ -22,6 +23,7 @@ export default function AgentProfilePage() {
       setError(null);
       try {
         const me = await fetchMyProfile();
+        console.log("Profil récupéré :", me);
         if (!cancelled) {
           setDisplayUser(me);
           updateUser?.(me);
@@ -29,14 +31,17 @@ export default function AgentProfilePage() {
       } catch (e: any) {
         if (!cancelled) setError(e?.response?.data?.message || e?.message || 'Erreur lors du chargement du profil');
       } finally {
-        if (!cancelled) setIsLoading(false);
+         setIsLoading(false);
       }
     }
-    if (user) load();
+    if (user && userIdRef.current !== user.id) {
+      userIdRef.current = user.id;
+      load();
+    }
     return () => {
       cancelled = true;
     };
-  }, [user, updateUser]);
+  }, [user?.id, updateUser]);
 
   if (!user) return null;
 

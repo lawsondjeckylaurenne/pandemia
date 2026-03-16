@@ -141,7 +141,7 @@ export function LoginForm() {
           <span className="font-medium">Admin:</span> admin@pandemia.tg / Admin@2026
         </div>
         <div>
-          <span className="font-medium">Agent:</span> mari3@pandemia.tg / MotDePasse123!
+          <span className="font-medium">Agent:</span> marie3@pandemia.tg / MotDePasse123!
         </div>
       </div>
     </div>

@@ -111,7 +111,7 @@ export default function StocksPage() {
       <div className="max-w-6xl mx-auto space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Gestion des Stocks</h1>
-          <p className="text-muted-foreground mt-1">Gérez les stocks de médicaments (API PANDEMIA)</p>
+          <p className="text-muted-foreground mt-1">Gérez les stocks de médicaments</p>
         </div>
 
         <StocksTable

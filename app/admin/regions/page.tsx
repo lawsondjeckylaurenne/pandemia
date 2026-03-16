@@ -94,9 +94,6 @@ export default function RegionsPage() {
       <div className="max-w-6xl mx-auto space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Gestion des Régions</h1>
-          <p className="text-muted-foreground mt-1">
-            Régions chargées depuis l'API PANDEMIA
-          </p>
         </div>
 
         <RegionsTable
