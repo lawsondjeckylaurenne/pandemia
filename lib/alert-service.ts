@@ -2,7 +2,7 @@
 // Service pour consommer les endpoints /api/alerts
 
 import { api } from './api';
-import type { Alert, AlertLevel } from './types';
+import type { Alert, AlertLevel, AlertForecast } from './types';
 
 // Type brut renvoyé par l'API PANDEMIA pour une alerte
 interface ApiAlert {
@@ -38,6 +38,7 @@ function mapApiAlert(a: ApiAlert): Alert {
   return {
     id: a.id,
     diseaseId: a.diseaseId,
+    regionId: a.regionId,
     region: a.regionName,                  // on garde le nom lisible de la région
     level: levelApiToLabel(a.level),
     // Titre lisible combinant maladie + région
@@ -65,4 +66,12 @@ export async function fetchActiveAlerts(): Promise<Alert[]> {
 // Résoudre une alerte (PUT /api/alerts/{id}/resolve)
 export async function resolveAlert(id: string): Promise<void> {
   await api.put(`/alerts/${id}/resolve`);
+}
+
+// Demander des prévisions IA pour une maladie & région
+export async function fetchAlertForecast(regionId: string, diseaseId: string, days: number = 14): Promise<AlertForecast> {
+  const response = await api.get<AlertForecast>('/alerts/forecast', {
+    params: { regionId, diseaseId, days }
+  });
+  return response.data;
 }

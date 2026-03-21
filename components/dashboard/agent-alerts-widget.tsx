@@ -4,21 +4,25 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ALERT_LEVELS, ROUTES } from '@/lib/constants';
-import { mockAlerts } from '@/lib/mock-data';
-import { AlertTriangle, ArrowRight } from 'lucide-react';
+import type { Alert } from '@/lib/types';
+import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { AlertDetailsDialog } from './alert-details-dialog';
 
 interface AgentAlertsWidgetProps {
-  region: string;
+  alerts: Alert[];
 }
 
-export function AgentAlertsWidget({ region }: AgentAlertsWidgetProps) {
-  const regionalAlerts = mockAlerts.filter((a) => a.region === region).slice(0, 4);
+export function AgentAlertsWidget({ alerts }: AgentAlertsWidgetProps) {
+  const [selectedAlert, setSelectedAlert] = useState<Alert | null>(null);
+  const displayAlerts = alerts.slice(0, 4);
 
   return (
+    <>
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle className="flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5 text-accent" />
+          <div className="w-5 h-5 flex items-center justify-center bg-accent/20 rounded-full text-accent">!</div>
           Alertes de ma Région
         </CardTitle>
         <Link href={ROUTES.AGENT_ALERTS}>
@@ -30,16 +34,17 @@ export function AgentAlertsWidget({ region }: AgentAlertsWidgetProps) {
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
-          {regionalAlerts.length === 0 ? (
+          {displayAlerts.length === 0 ? (
             <p className="text-sm text-muted-foreground">Aucune alerte pour votre région</p>
           ) : (
-            regionalAlerts.map((alert) => {
+            displayAlerts.map((alert) => {
               const level = ALERT_LEVELS[alert.level];
               return (
                 <div
                   key={alert.id}
-                  className="flex items-start gap-3 p-3 rounded-lg border"
+                  className="flex items-start gap-3 p-3 rounded-lg border cursor-pointer hover:opacity-80 transition-opacity"
                   style={{ borderColor: level.borderColor, backgroundColor: level.bgColor }}
+                  onClick={() => setSelectedAlert(alert)}
                 >
                   <div
                     className="w-3 h-3 rounded-full mt-1"
@@ -58,5 +63,11 @@ export function AgentAlertsWidget({ region }: AgentAlertsWidgetProps) {
         </div>
       </CardContent>
     </Card>
+    <AlertDetailsDialog 
+      alert={selectedAlert} 
+      open={!!selectedAlert} 
+      onOpenChange={(open) => !open && setSelectedAlert(null)} 
+    />
+    </>
   );
 }

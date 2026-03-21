@@ -6,7 +6,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 // ✅ Instance Axios centrale pour tout le frontend
 export const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  //timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },

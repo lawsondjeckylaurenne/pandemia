@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import type { Region } from '@/lib/types';
 import { RegionsTable } from '@/components/tables/regions-table';
 import { fetchRegions, createRegion, updateRegion, deleteRegion } from '@/lib/region-service';
+import { fetchHealthCenters } from '@/lib/health-center-service';
 
 export default function RegionsPage() {
   const [regions, setRegions] = useState<Region[]>([]);
@@ -14,8 +15,25 @@ export default function RegionsPage() {
     const load = async () => {
       try {
         setIsLoading(true);
-        const data = await fetchRegions();
-        setRegions(data);
+        const [regionsData, centersData] = await Promise.all([fetchRegions(), fetchHealthCenters()]);
+        
+        const centersCountByRegion = centersData.reduce((acc, center) => {
+          const rId = center.regionId || center.region; // Fallback to region name if ID missing
+          if (rId) {
+             acc[rId] = (acc[rId] || 0) + 1;
+             // Also store by name if API mapped region strictly by name 
+             acc[center.region] = (acc[center.region] || 0) + 1;
+          }
+          return acc;
+        }, {} as Record<string, number>);
+
+        const enrichedRegions = regionsData.map(r => ({
+          ...r,
+          // Handle matching by ID or EXACT name since API healthCenters mappings might lack precise ID
+          healthCentersCount: centersCountByRegion[r.id] || centersCountByRegion[r.name] || r.healthCentersCount || 0
+        }));
+
+        setRegions(enrichedRegions);
       } catch (error) {
         console.error('Erreur lors du chargement des régions:', error);
         alert('Erreur lors du chargement des régions');

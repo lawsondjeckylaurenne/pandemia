@@ -22,6 +22,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { AlertTriangle } from 'lucide-react';
+import { AlertDetailsDialog } from '@/components/dashboard/alert-details-dialog';
 
 export default function AlertsPage() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -29,6 +30,7 @@ export default function AlertsPage() {
   const [levelFilter, setLevelFilter] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [selectedAlert, setSelectedAlert] = useState<Alert | null>(null);
+  const [viewingAlert, setViewingAlert] = useState<Alert | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -139,7 +141,11 @@ export default function AlertsPage() {
             filtered.map((alert) => {
               const level = ALERT_LEVELS[alert.level];
               return (
-                <Card key={alert.id} className="hover:shadow-lg transition-shadow">
+                <Card 
+                  key={alert.id} 
+                  className="hover:shadow-lg transition-shadow cursor-pointer"
+                  onClick={() => setViewingAlert(alert)}
+                >
                   <CardContent className="pt-6">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-4 flex-1">
@@ -172,7 +178,10 @@ export default function AlertsPage() {
                         <Button
                           size="sm"
                           className="bg-primary hover:bg-primary/90"
-                          onClick={() => setSelectedAlert(alert)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedAlert(alert);
+                          }}
                         >
                           Résoudre
                         </Button>
@@ -204,6 +213,12 @@ export default function AlertsPage() {
             </div>
           </AlertDialogContent>
         </AlertDialog>
+
+        <AlertDetailsDialog 
+          alert={viewingAlert} 
+          open={!!viewingAlert} 
+          onOpenChange={(open) => !open && setViewingAlert(null)} 
+        />
       </div>
     </div>
   );

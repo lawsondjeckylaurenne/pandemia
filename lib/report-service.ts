@@ -23,6 +23,9 @@ interface ApiReport {
   femaleCount: number;
   notes?: string | null;
   submittedByName?: string;
+  isApproved?: boolean;
+  approvedByName?: string;
+  approvedAt?: string;
   createdAt?: string;
 }
 
@@ -47,7 +50,10 @@ function mapApiReport(r: ApiReport): Report {
     male: r.maleCount,
     female: r.femaleCount,
     notes: r.notes ?? undefined,
-    status: 'pending',
+    status: r.isApproved ? 'approved' : 'pending',
+    isApproved: r.isApproved,
+    approvedByName: r.approvedByName,
+    approvedAt: r.approvedAt ? new Date(r.approvedAt) : undefined,
     createdAt,
     updatedAt: createdAt,
   };
@@ -90,5 +96,32 @@ export async function createReport(input: {
 }): Promise<Report> {
   const response = await api.post<ApiReport>('/reports', input);
   return mapApiReport(response.data);
+}
+
+export async function updateReport(id: string, input: Partial<{
+  healthCenterId: string;
+  diseaseId: string;
+  reportDate: string;
+  confirmedCases: number;
+  suspectedCases: number;
+  deaths: number;
+  recoveries: number;
+  ageGroup0_14: number;
+  ageGroup15_49: number;
+  ageGroup50Plus: number;
+  maleCount: number;
+  femaleCount: number;
+  notes?: string | null;
+}>): Promise<Report> {
+  const response = await api.put<ApiReport>(`/reports/${id}`, input);
+  return mapApiReport(response.data);
+}
+
+export async function deleteReport(id: string): Promise<void> {
+  await api.delete(`/reports/${id}`);
+}
+
+export async function approveReport(id: string): Promise<void> {
+  await api.put(`/reports/${id}/approve`);
 }
 

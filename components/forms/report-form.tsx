@@ -46,9 +46,10 @@ interface ReportFormProps {
   regionId: string;
   onSubmit: (data: ReportFormValues) => void;
   isLoading?: boolean;
+  initialData?: Partial<ReportFormValues>;
 }
 
-export function ReportForm({ regionId, onSubmit, isLoading }: ReportFormProps) {
+export function ReportForm({ regionId, onSubmit, isLoading, initialData }: ReportFormProps) {
   const [healthCenters, setHealthCenters] = useState<HealthCenter[]>([]);
   const [diseases, setDiseases] = useState<Disease[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
@@ -56,18 +57,18 @@ export function ReportForm({ regionId, onSubmit, isLoading }: ReportFormProps) {
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
     defaultValues: {
-      healthCenterId: '',
-      diseaseId: '',
-      reportDate: new Date().toISOString().split('T')[0],
-      confirmedCases: 0,
-      suspectedCases: 0,
-      deaths: 0,
-      recovered: 0,
-      age0to14: 0,
-      age15to49: 0,
-      age50plus: 0,
-      male: 0,
-      female: 0,
+      healthCenterId: initialData?.healthCenterId || '',
+      diseaseId: initialData?.diseaseId || '',
+      reportDate: initialData?.reportDate || new Date().toISOString().split('T')[0],
+      confirmedCases: initialData?.confirmedCases || 0,
+      suspectedCases: initialData?.suspectedCases || 0,
+      deaths: initialData?.deaths || 0,
+      recovered: initialData?.recovered || 0,
+      age0to14: initialData?.age0to14 || 0,
+      age15to49: initialData?.age15to49 || 0,
+      age50plus: initialData?.age50plus || 0,
+      male: initialData?.male || 0,
+      female: initialData?.female || 0,
     },
   });
 

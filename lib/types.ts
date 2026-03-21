@@ -77,6 +77,9 @@ export interface Report {
   female: number;
   notes?: string;
   status: 'pending' | 'reviewed' | 'approved';
+  isApproved?: boolean;
+  approvedByName?: string;
+  approvedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -85,6 +88,7 @@ export interface Report {
 export interface Alert {
   id: string;
   diseaseId: string;
+  regionId: string;
   region: string;
   level: AlertLevel;
   title: string;
@@ -107,6 +111,24 @@ export interface MedicationStock {
   minimumThreshold: number;
   expiryDate?: Date;
   lastUpdated: Date;
+}
+
+// Alert Forecast entity
+export interface AlertForecast {
+  diseaseName: string;
+  regionName: string;
+  alertLevel: string;
+  compositeScore: number;
+  reproductionNumber: number;
+  mortalityRate: number;
+  growthRate: number;
+  currentCases: number;
+  totalDeaths: number;
+  totalRecoveries: number;
+  predictions: { day: number; predictedCases: number; predictedDeaths: number; }[];
+  recommendations: string[];
+  modelsUsed: string[];
+  seasonalFactor: number;
 }
 
 // Authentication context types
