@@ -18,6 +18,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { fetchDiseases } from '@/lib/disease-service';
+import type { Disease } from '@/lib/types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,6 +45,9 @@ export default function MyReportsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [diseases, setDiseases] = useState<Disease[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [diseaseFilter, setDiseaseFilter] = useState<string>('all');
 
   useEffect(() => {
     let cancelled = false;
@@ -49,8 +55,14 @@ export default function MyReportsPage() {
       setIsLoading(true);
       setError(null);
       try {
-        const data = await fetchReports();
-        if (!cancelled) setReports(data);
+        const [reportsData, diseasesData] = await Promise.all([
+          fetchReports(),
+          fetchDiseases()
+        ]);
+        if (!cancelled) {
+          setReports(reportsData);
+          setDiseases(diseasesData);
+        }
       } catch (e: any) {
         if (!cancelled) setError(e?.response?.data?.message || e?.message || 'Erreur lors du chargement des rapports');
       } finally {
@@ -110,6 +122,37 @@ export default function MyReportsPage() {
           <p className="text-muted-foreground mt-1">Consultez tous vos rapports soumis</p>
         </div>
 
+        {/* Filters */}
+        <div className="flex flex-wrap gap-4 bg-accent/5 p-4 rounded-lg border border-accent/10">
+          <div className="w-full md:w-48">
+            <label className="text-xs font-medium mb-1 block">Statut</label>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="Tous les statuts" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les statuts</SelectItem>
+                <SelectItem value="pending">En attente</SelectItem>
+                <SelectItem value="approved">Approuvé</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="w-full md:w-48">
+            <label className="text-xs font-medium mb-1 block">Maladie</label>
+            <Select value={diseaseFilter} onValueChange={setDiseaseFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="Toutes les maladies" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes les maladies</SelectItem>
+                {diseases.map(d => (
+                  <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
         <Card>
           <CardHeader>
             <CardTitle>Rapports ({reports.length})</CardTitle>
@@ -140,14 +183,24 @@ export default function MyReportsPage() {
                         Chargement...
                       </TableCell>
                     </TableRow>
-                  ) : reports.length === 0 ? (
+                  ) : reports.filter(r => {
+                    const statusMatch = statusFilter === 'all' || r.status === statusFilter;
+                    const diseaseMatch = diseaseFilter === 'all' || r.diseaseId === diseaseFilter;
+                    return statusMatch && diseaseMatch;
+                  }).length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                         Aucun rapport trouvé
                       </TableCell>
                     </TableRow>
                   ) : (
-                    reports.map((report) => (
+                    reports
+                      .filter(r => {
+                        const statusMatch = statusFilter === 'all' || r.status === statusFilter;
+                        const diseaseMatch = diseaseFilter === 'all' || r.diseaseId === diseaseFilter;
+                        return statusMatch && diseaseMatch;
+                      })
+                      .map((report) => (
                       <TableRow key={report.id}>
                         <TableCell>{report.reportDate.toLocaleDateString('fr-FR')}</TableCell>
                         <TableCell className="font-medium">{report.healthCenterName || report.healthCenterId}</TableCell>

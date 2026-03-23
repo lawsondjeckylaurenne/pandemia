@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { ALERT_LEVELS } from '@/lib/constants';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
 import type { Alert, Disease } from '@/lib/types';
 import { fetchAlerts } from '@/lib/alert-service';
 import { fetchRegions } from '@/lib/region-service';
@@ -14,6 +16,8 @@ export default function AgentAlertsPage() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [diseases, setDiseases] = useState<Disease[]>([]);
   const [regionName, setRegionName] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [levelFilter, setLevelFilter] = useState<string>('all');
 
   useEffect(() => {
     if (!user) return;
@@ -47,10 +51,19 @@ export default function AgentAlertsPage() {
     };
   }, [user]);
 
-  const regionalAlerts = useMemo(
-    () => (regionName ? alerts.filter((a) => a.region === regionName) : []),
-    [alerts, regionName]
-  );
+  const regionalAlerts = useMemo(() => {
+    let filtered = regionName ? alerts.filter((a) => a.region === regionName) : [];
+
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter((a) => a.status === statusFilter);
+    }
+
+    if (levelFilter !== 'all') {
+      filtered = filtered.filter((a) => a.level === levelFilter);
+    }
+
+    return filtered;
+  }, [alerts, regionName, statusFilter, levelFilter]);
 
   const getDiseaseName = (id: string) =>
     diseases.find((d) => d.id === id)?.name || 'Inconnue';
@@ -67,11 +80,43 @@ export default function AgentAlertsPage() {
           </p>
         </div>
 
+        {/* Filters */}
+        <div className="flex flex-wrap gap-4 bg-accent/5 p-4 rounded-lg border border-accent/10">
+          <div className="w-full md:w-48">
+            <label className="text-xs font-medium mb-1 block">Statut</label>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="Tous les statuts" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les statuts</SelectItem>
+                <SelectItem value="active">Actives</SelectItem>
+                <SelectItem value="resolved">Résolues</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="w-full md:w-48">
+            <label className="text-xs font-medium mb-1 block">Niveau d'alerte</label>
+            <Select value={levelFilter} onValueChange={setLevelFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="Tous les niveaux" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les niveaux</SelectItem>
+                <SelectItem value="low">Faible</SelectItem>
+                <SelectItem value="medium">Moyen</SelectItem>
+                <SelectItem value="high">Élevé</SelectItem>
+                <SelectItem value="critical">Critique</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
         <div className="space-y-3">
           {regionalAlerts.length === 0 ? (
             <Card>
               <CardContent className="py-8 text-center text-muted-foreground">
-                Aucune alerte pour votre région
+                Aucune alerte active pour votre région
               </CardContent>
             </Card>
           ) : (

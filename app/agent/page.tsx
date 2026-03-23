@@ -12,6 +12,7 @@ import { fetchReports } from '@/lib/report-service';
 import { fetchActiveAlerts } from '@/lib/alert-service';
 import { fetchLowMedicationStocks } from '@/lib/medication-stock-service';
 import { fetchRegions } from '@/lib/region-service';
+import { fetchHealthCenters } from '@/lib/health-center-service';
 
 export default function AgentDashboard() {
   const { user } = useAuth();
@@ -20,6 +21,7 @@ export default function AgentDashboard() {
   const [regionAlerts, setRegionAlerts] = useState<Alert[]>([]);
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
   const [lowStocksCount, setLowStocksCount] = useState(0);
+  const [lowStockMeds, setLowStockMeds] = useState<string[]>([]);
   const [statsError, setStatsError] = useState<string | null>(null);
   const [regionName, setRegionName] = useState<string>('');
 
@@ -30,11 +32,12 @@ export default function AgentDashboard() {
       setStatsError(null);
       try {
         if (!user) return;
-        const [reportsData, activeAlerts, lowStocks, allRegions] = await Promise.all([
+        const [reportsData, activeAlerts, lowStocks, allRegions, allHealthCenters] = await Promise.all([
           fetchReports(),
           fetchActiveAlerts(),
           fetchLowMedicationStocks(),
           fetchRegions(),
+          fetchHealthCenters(),
         ]);
   
         if (!cancelled) {
@@ -52,9 +55,21 @@ export default function AgentDashboard() {
             ? activeAlerts.filter((a) => a.region === currentRegionName)
             : [];
 
+          // Filtrer les stocks faibles par région de l'agent
+          const myRegionHealthCenterIds = new Set(
+            allHealthCenters
+              .filter(hc => hc.regionId === user.regionId)
+              .map(hc => hc.id)
+          );
+
+          const filteredStocks = lowStocks.filter(s => myRegionHealthCenterIds.has(s.healthCenterId));
+
           setReports(reportsData);
           setRegionAlerts(filteredAlerts);
-          setLowStocksCount(lowStocks.length);
+          setLowStocksCount(filteredStocks.length);
+          // Récupérer les noms uniques des médicaments filtrés
+          const meds = Array.from(new Set(filteredStocks.map(s => s.medicationName)));
+          setLowStockMeds(meds);
         }
       } catch (e: any) {
         if (!cancelled) {
@@ -95,6 +110,7 @@ export default function AgentDashboard() {
           reportsCount={reports.length}
           alertsCount={regionAlerts.length}
           lowStocksCount={lowStocksCount}
+          lowStockMeds={lowStockMeds}
         />
 
         {/* Alerts and Recent Reports */}

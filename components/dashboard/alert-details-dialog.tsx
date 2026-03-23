@@ -118,24 +118,10 @@ export function AlertDetailsDialog({ alert, open, onOpenChange }: AlertDetailsDi
                     <p className="text-2xl font-bold text-foreground">
                       {forecast.mortalityRate ? forecast.mortalityRate.toFixed(1) + '%' : "N/A"}
                     </p>
-                    <p className="text-xs text-muted-foreground">Taux de mortalité estimé</p>
+                    <p className="text-xs text-muted-foreground">Taux de mortalité</p>
                   </CardContent>
                 </Card>
-              </div>
-
-              {forecast.recommendations && forecast.recommendations.length > 0 && (
-                <div>
-                  <h4 className="font-semibold flex items-center gap-2 mb-2 text-foreground">
-                    <ShieldCheck className="h-5 w-5 text-green-600" />
-                    Recommandations de l'IA
-                  </h4>
-                  <ul className="list-disc pl-5 text-sm space-y-1 text-muted-foreground">
-                    {forecast.recommendations.map((rec, i) => (
-                      <li key={i}>{rec}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              </div>  
 
               {forecast.predictions && forecast.predictions.length > 0 && (
                 <div>

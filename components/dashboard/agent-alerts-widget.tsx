@@ -23,7 +23,7 @@ export function AgentAlertsWidget({ alerts }: AgentAlertsWidgetProps) {
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle className="flex items-center gap-2">
           <div className="w-5 h-5 flex items-center justify-center bg-accent/20 rounded-full text-accent">!</div>
-          Alertes de ma Région
+          Alertes actives de ma Région
         </CardTitle>
         <Link href={ROUTES.AGENT_ALERTS}>
           <Button variant="ghost" size="sm" className="gap-1">
@@ -35,7 +35,7 @@ export function AgentAlertsWidget({ alerts }: AgentAlertsWidgetProps) {
       <CardContent>
         <div className="space-y-3">
           {displayAlerts.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucune alerte pour votre région</p>
+            <p className="text-sm text-muted-foreground">Aucune alerte active pour votre région</p>
           ) : (
             displayAlerts.map((alert) => {
               const level = ALERT_LEVELS[alert.level];

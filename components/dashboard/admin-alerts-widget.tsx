@@ -19,7 +19,11 @@ export function AdminAlertsWidget() {
     const load = async () => {
       try {
         const all = await fetchAlerts();
-        if (!cancelled) setAlerts(all.slice(0, 5));
+        if (!cancelled) {
+          // Filtrer pour ne garder que les alertes non résolues sur l'accueil
+          const active = all.filter(a => a.status !== 'resolved');
+          setAlerts(active.slice(0, 5));
+        }
       } catch (error) {
         console.error('Erreur lors du chargement des alertes récentes:', error);
       }

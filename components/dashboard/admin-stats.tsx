@@ -27,7 +27,17 @@ function StatCard({ title, value, icon, color }: StatCardProps) {
   );
 }
 
-export function AdminStats() {
+interface AdminStatsProps {
+  stats?: {
+    confirmed: number;
+    deaths: number;
+    recovered: number;
+    totalReports?: number;
+    healthCenters?: number;
+  } | null;
+}
+
+export function AdminStats({ stats }: AdminStatsProps) {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
 
   useEffect(() => {
@@ -50,26 +60,26 @@ export function AdminStats() {
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <StatCard
         title="Cas Confirmés"
-        value={summary ? summary.totalConfirmedCases : '—'}
+        value={stats ? stats.confirmed : (summary ? summary.totalConfirmedCases : '—')}
         icon={<Users className="h-4 w-4 text-white" />}
         color="bg-primary"
       />
       <StatCard
         title="Décès"
-        value={summary ? summary.totalDeaths : '—'}
+        value={stats ? stats.deaths : (summary ? summary.totalDeaths : '—')}
         icon={<AlertTriangle className="h-4 w-4 text-white" />}
         color="bg-red-500"
       />
       <StatCard
         title="Total Rapports"
-        value={summary ? summary.totalReports : '—'}
+        value={stats?.totalReports !== undefined ? stats.totalReports : (summary ? summary.totalReports : '—')}
         icon={<Building2 className="h-4 w-4 text-white" />}
         color="bg-accent"
       />
       <StatCard
-        title="Centres de Santé"
-        value={summary ? summary.totalHealthCenters : '—'}
-        icon={<MapPin className="h-4 w-4 text-white" />}
+        title={stats ? "Rétablis" : "Centres de Santé"}
+        value={stats ? stats.recovered : (summary ? summary.totalHealthCenters : '—')}
+        icon={stats ? <Users className="h-4 w-4 text-white" /> : <MapPin className="h-4 w-4 text-white" />}
         color="bg-secondary"
       />
     </div>

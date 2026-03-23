@@ -11,9 +11,10 @@ interface StatCardProps {
   color: string;
   trend?: string;
   href?: string;
+  subValue?: string; // Pour afficher les noms des médicaments par exemple
 }
 
-function StatCard({ title, value, icon, color, trend, href }: StatCardProps) {
+function StatCard({ title, value, icon, color, trend, href, subValue }: StatCardProps) {
   const content = (
     <Card className={`hover:shadow-lg transition-shadow h-full ${href ? 'hover:border-primary/50 cursor-pointer' : ''}`}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -22,6 +23,11 @@ function StatCard({ title, value, icon, color, trend, href }: StatCardProps) {
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
+        {subValue && (
+          <p className="text-xs font-medium text-destructive mt-1 truncate" title={subValue}>
+            {subValue}
+          </p>
+        )}
         {trend && (
           <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
             <TrendingUp className="h-3 w-3" />
@@ -48,9 +54,10 @@ interface AgentStatsProps {
   reportsCount: number;
   alertsCount: number;
   lowStocksCount: number;
+  lowStockMeds?: string[];
 }
 
-export function AgentStats({ regionName, reportsCount, alertsCount, lowStocksCount }: AgentStatsProps) {
+export function AgentStats({ regionName, reportsCount, alertsCount, lowStocksCount, lowStockMeds }: AgentStatsProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <StatCard
@@ -61,7 +68,7 @@ export function AgentStats({ regionName, reportsCount, alertsCount, lowStocksCou
         href="/agent/my-reports"
       />
       <StatCard
-        title="Alertes Régionales"
+        title="Alertes Régionales actives"
         value={alertsCount}
         icon={<AlertTriangle className="h-4 w-4 text-white" />}
         color="bg-accent"
@@ -70,6 +77,7 @@ export function AgentStats({ regionName, reportsCount, alertsCount, lowStocksCou
       <StatCard
         title="Stocks de medicaments Bas "
         value={lowStocksCount}
+        subValue={lowStockMeds && lowStockMeds.length > 0 ? lowStockMeds.join(', ') : undefined}
         icon={<Package className="h-4 w-4 text-white" />}
         color="bg-yellow-500"
         href="/agent/stocks"
